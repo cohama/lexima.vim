@@ -138,14 +138,20 @@ function! s:find_rule(char) abort
   let pos = getcmdpos()
   let cmdline = getcmdline()
   let [precursor, postcursor] = lexima#string#take_many(cmdline, pos-1)
+  let cmdline_with_cursor = precursor .. s:magic_cursor_string .. postcursor
   let cmdtype = getcmdtype()
   let rules = lexima#cmdmode#get_map_rules(a:char)
   for rule in rules
     if rule.mode =~# 'c' || rule.mode =~# cmdtype
       if rule.char ==# a:char
         let rule_at = substitute(rule.at, '\\%#\|$', s:magic_cursor_string, '')
-        let cmdline_with_cursor = (precursor .. s:magic_cursor_string .. postcursor)
         if cmdline_with_cursor =~# rule_at
+          if has_key(rule, 'except')
+            let rule_except = substitute(rule.except, '\\%#\|$', s:magic_cursor_string, '')
+            if cmdline_with_cursor =~# rule_except
+              continue
+            endif
+          endif
           return rule
         endif
       endif

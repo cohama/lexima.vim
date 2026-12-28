@@ -26,6 +26,18 @@ Describe In commandline mode,
     call Expect(CmdlineInput(":hoge${")).to_change_cmdline_as("hoge")
   End
 
+  It skips a command-line rule when its exception matches at the cursor
+    call lexima#add_rule({'char': '(', 'input_after': ')', 'mode': 'c'})
+    call lexima#add_rule({
+    \ 'char': '(', 'at': '\k\%#', 'except': 'skip\%#',
+    \ 'input_after': '}', 'mode': 'c',
+    \ })
+    call Expect(CmdlineInput(":word(")).to_change_cmdline_as("word(}")
+    call Expect(CmdlineInput(":skip(")).to_change_cmdline_as("skip()")
+    call Expect(CmdlineInput(":skipx\<Left>(")).to_change_cmdline_as("skip()x")
+    call Expect(CmdlineInput("/skip(")).to_change_cmdline_as("skip()")
+  End
+
   It works well when special key is input
     call lexima#add_rule({'at': '^\%#', 'char': '/', 'input': '<BS>:Unite line', 'mode': '/'})
     call Expect(CmdlineInput("//")).to_change_cmdline_as("Unite line")
